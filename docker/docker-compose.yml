@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../backend:/app
+      - ~/.polar:/root/.polar:ro
+    environment:
+      - DATABASE_URL=sqlite:///./buja_pay.db
+    env_file:
+      - ../backend/.env
+    networks:
+      - buja-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    networks:
+      - buja-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  buja-network:
+    driver: bridge
